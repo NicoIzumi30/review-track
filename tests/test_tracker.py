@@ -114,6 +114,30 @@ class CollectorTests(unittest.TestCase):
             )
         )
 
+    def test_translated_embed_name_requires_matching_location(self):
+        html = (
+            '["0xaa:0x7b","University, Street",[-7.7,110.4],"123"],'
+            '"University",["Street"],4.800000190734863,"2.825 reviews",null'
+        )
+        self.assertEqual(
+            parse_embed(html, "123", "Universitas", 4.8, "0xaa:0x7b"),
+            Snapshot("Universitas", 4.8, 2825),
+        )
+        self.assertIsNone(parse_embed(html, "123", "Universitas", 4.8, "0xbb:0x7b"))
+        self.assertIsNone(parse_embed(html, "123", "Universitas", 4.7, "0xaa:0x7b"))
+        self.assertIsNone(parse_embed(html, "124", "Universitas", 4.8, "0xaa:0x7b"))
+        other = '["0xbb:0x7b","Elsewhere",[0,0],"123"],null,' + html
+        self.assertIsNone(parse_embed(other, "123", "Universitas", 4.8, "0xbb:0x7b"))
+
+    def test_embed_rating_precision(self):
+        html = '["123"],"School",["Street"],4.699999809265137,"468 reviews",null'
+        self.assertEqual(
+            parse_embed(html, "123", "School", 4.7), Snapshot("School", 4.7, 468)
+        )
+        for value in ("4.69", "4.8", "null", "true"):
+            invalid = html.replace("4.699999809265137", value)
+            self.assertIsNone(parse_embed(invalid, "123", "School", 4.7))
+
     def test_embed(self):
         html = '["123"],"Cafe",["Street"],4.5,"1,234 reviews",null'
         self.assertEqual(

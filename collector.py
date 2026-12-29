@@ -1,6 +1,7 @@
 """Read only the public aggregate displayed on a Maps page; no bypasses."""
 
 import json
+import math
 import os
 import re
 from dataclasses import dataclass
@@ -214,11 +215,12 @@ class MissingCount(CollectionError):
         self.name, self.rating = name, rating
 
 
-def parse_embed(html, cid, name, rating):
-    # Match only the aggregate immediately following the same place ID and name.
+def parse_embed(html, cid, name, rating, feature_id=None):
+    # Names can be translated. Match both identifiers in the same location record.
     marker = '"' + cid + '"],'
     decoder = json.JSONDecoder()
-    for part in html.split(marker)[1:]:
+    for found in re.finditer(re.escape(marker), html):
+        part = html[found.end():found.end()+8192]
         try:
             fields, pos = [], 0
             for _ in range(4):
@@ -232,7 +234,27 @@ def parse_embed(html, cid, name, rating):
         if len(fields) != 4:
             continue
         title, address, stars, label = fields
-        if title != name or not isinstance(address, list) or stars != rating:
+        if not isinstance(title, str) or not title.strip():
+            continue
+        if title != name:
+            if not feature_id:
+                continue
+            start = html.rfind('["' + feature_id + '"', max(0, found.start()-4096), found.start())
+            if start < 0:
+                continue
+            try:
+                location = json.loads(html[start:found.end()-1])
+            except (ValueError, RecursionError):
+                continue
+            if len(location) != 4 or location[0] != feature_id or location[-1] != cid:
+                continue
+        # Embed may serialize a single-precision rating (e.g. 4.699999809 for 4.7).
+        if (
+            not isinstance(address, list)
+            or type(stars) not in (int, float)
+            or not 0 <= stars <= 5
+            or not math.isclose(stars, rating, abs_tol=1e-6)
+        ):
             continue
         match = COUNT.fullmatch(label.strip()) if isinstance(label, str) else None
         if match:
@@ -243,12 +265,13 @@ def parse_embed(html, cid, name, rating):
 def read_embed(page, missing):
     ids = set(
         re.findall(
-            r"!1s0x[0-9a-f]+:0x([0-9a-f]{1,16})(?=!|[?&]|$)", page.url, re.IGNORECASE
+            r"!1s(0x[0-9a-f]+:0x[0-9a-f]{1,16})(?=!|[?&]|$)", page.url.lower()
         )
     )
     if len(ids) != 1:
         raise missing
-    cid = str(int(ids.pop(), 16))
+    feature_id = ids.pop()
+    cid = str(int(feature_id.split(":")[1], 16))
     wrapper = page.context.new_page()
     blocked = []
 
@@ -278,7 +301,7 @@ def read_embed(page, missing):
         ):
             raise AccessBlocked("Akses peta sematan dibatasi. Automation dijeda.")
         if frame and frame.url.startswith("https://www.google.com/maps/embed?"):
-            result = parse_embed(frame.content(), cid, missing.name, missing.rating)
+            result = parse_embed(frame.content(), cid, missing.name, missing.rating, feature_id)
             if result:
                 return result
         raise missing

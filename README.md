@@ -65,7 +65,7 @@ SQLite tersimpan di `data/tracker.sqlite3`. Bisa override dengan environment var
 - FastAPI melayani dashboard HTML/CSS/JS dan API JSON.
 - Satu thread scheduler bawaan Python membaca pekerjaan yang jatuh tempo dari SQLite setiap 2 detik.
 - Hanya satu collector berjalan pada satu waktu. Tidak ada Redis, Celery, Jinja, APScheduler, npm, atau proses build frontend.
-- Playwright Chromium membuka link Maps asli dan mencoba membaca ringkasan rating + review dari bagian header overview publik (selector F7nice). Jika jumlah ulasan tidak tersedia, collector juga memeriksa ringkasan lain dan HTML iframe Google Maps Embed tanpa kunci API. Data dari iframe hanya diterima jika ID lokasi (CID), nama dan rating cocok. Pembaruan angka pada peta sematan bisa tertunda.
+- Playwright Chromium membuka link Maps asli dan mencoba membaca ringkasan rating + review dari bagian header overview publik (selector F7nice). Jika jumlah ulasan tidak tersedia, collector juga memeriksa ringkasan lain dan HTML iframe Google Maps Embed tanpa kunci API. Data dari iframe harus memiliki CID dan rating yang cocok. Jika nama berbeda karena terjemahan, ID lengkap dari URL Maps juga harus cocok dalam rekaman lokasi yang sama. Pembaruan angka pada peta sematan bisa tertunda.
 - Snapshot sukses ditulis ke SQLite, jadwal berikutnya dihitung sejak selesai; error tidak menimpa data sebelumnya.
 - Jika CAPTCHA, halaman persetujuan atau HTTP 401/403/429 terdeteksi, automation dijeda. Tidak ada stealth, proxy rotasi, akses akun, atau bypass. Lanjutkan hanya bila akses memang diizinkan.
 - Jadwal persisten saat restart. Job yang terputus ditandai dan dijadwalkan ulang.
