@@ -1,0 +1,12 @@
+services:
+  tracker:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - tracker-data:/data
+    init: true
+    shm_size: 256mb
+    restart: unless-stopped
+volumes:
+  tracker-data:

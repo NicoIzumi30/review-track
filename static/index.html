@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Review Tracker</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="top">
+        <div class="brand">
+          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M16 1a12 12 0 0 0-12 12c0 8 12 18 12 18s12-10 12-18A12 12 0 0 0 16 1"
+            />
+            <path
+              fill="var(--header)"
+              d="m16 5 2.3 5 5.5.6-4.1 3.9 1 5.5-4.7-2.7-4.7 2.7 1-5.5-4.1-3.9 5.5-.6Z"
+            />
+          </svg>
+          Review Tracker <span class="slash">/</span
+          ><strong>Google Maps</strong>
+        </div>
+        <div class="tools">
+          <span id="connection">Menghubungkan…</span
+          ><button id="theme" aria-label="Ganti tema" title="Ganti tema">
+            <svg class="ico" aria-hidden="true">
+              <use href="/static/icons.svg#sun" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <nav>
+        <button data-view="overview" aria-current="page">
+          <svg class="ico" aria-hidden="true">
+            <use href="/static/icons.svg#layout-dashboard" />
+          </svg>
+          Ringkasan</button
+        ><button data-view="locations">
+          <svg class="ico" aria-hidden="true">
+            <use href="/static/icons.svg#store" />
+          </svg>
+          Toko <span class="badge" id="count">0</span></button
+        ><button data-view="activity">
+          <svg class="ico" aria-hidden="true">
+            <use href="/static/icons.svg#activity" />
+          </svg>
+          Aktivitas
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section class="heading">
+        <h1 id="page-title">Ringkasan</h1>
+        <button id="add" class="primary">
+          <svg class="ico" aria-hidden="true">
+            <use href="/static/icons.svg#plus" />
+          </svg>
+          Tambah toko
+        </button>
+      </section>
+      <section class="stats" id="stats"></section>
+      <section id="locations" class="panel">
+        <div class="panel-head">
+          <h2>Daftar toko</h2>
+          <div class="filters">
+            <label class="search"
+              ><svg class="ico" aria-hidden="true">
+                <use href="/static/icons.svg#search" /></svg
+              ><input
+                id="search"
+                placeholder="Cari toko…"
+                type="search"
+                aria-label="Cari toko"
+            /></label>
+            <select id="filter" aria-label="Filter status">
+              <option value="">Semua status</option>
+              <option value="enabled">Aktif</option>
+              <option value="paused">Dijeda</option>
+              <option value="error">Bermasalah</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Toko</th>
+                <th>Rating</th>
+                <th>Ulasan</th>
+                <th>Perubahan</th>
+                <th>Status</th>
+                <th>Sync berikutnya</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="stores"></tbody>
+          </table>
+        </div>
+        <div id="empty" hidden>
+          <div class="empty-icon">
+            <svg class="ico" aria-hidden="true">
+              <use href="/static/icons.svg#store" />
+            </svg>
+          </div>
+          <h3>Belum ada toko</h3>
+          <p>Tambahkan lokasi Google Maps untuk mulai memantau.</p>
+          <button class="primary" id="empty-add">Tambah toko pertama</button>
+        </div>
+      </section>
+      <section id="activity">
+        <div class="panel heat">
+          <div class="panel-head">
+            <h2>
+              <svg class="ico" aria-hidden="true">
+                <use href="/static/icons.svg#activity" />
+              </svg>
+              Aktivitas sync
+            </h2>
+            <span class="muted"
+              ><svg class="ico" aria-hidden="true">
+                <use href="/static/icons.svg#calendar-days" />
+              </svg>
+              7 hari terakhir</span
+            >
+          </div>
+          <div id="calendar"></div>
+          <div class="legend">
+            <span id="sync-count"></span
+            ><span
+              >Sedikit <i></i><i class="l1"></i><i class="l2"></i
+              ><i class="l3"></i><i class="l4"></i> Banyak</span
+            >
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>
+              <svg class="ico" aria-hidden="true">
+                <use href="/static/icons.svg#history" />
+              </svg>
+              Aktivitas terbaru
+            </h2>
+          </div>
+          <div id="recent"></div>
+        </div>
+      </section>
+      <section class="panel" id="detail" hidden>
+        <div class="panel-head">
+          <div>
+            <h2 id="detail-name"></h2>
+            <p id="detail-sub"></p>
+          </div>
+          <a
+            id="maps-link"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="button"
+            >Buka Maps
+            <svg class="ico" aria-hidden="true">
+              <use href="/static/icons.svg#arrow-up-right" /></svg
+          ></a>
+        </div>
+        <div class="stats detail-stats" id="detail-stats"></div>
+        <div class="chart-head">
+          <div>
+            <h3>Riwayat jumlah ulasan</h3>
+            <p>Snapshot terakhir pada setiap periode.</p>
+          </div>
+          <div class="segments" id="period">
+            <button data-period="daily" class="selected">Harian</button
+            ><button data-period="weekly">Mingguan</button
+            ><button data-period="monthly">Bulanan</button>
+          </div>
+        </div>
+        <div id="chart"></div>
+        <div class="detail-grid">
+          <div>
+            <h3>Snapshot terakhir</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>Rating</th>
+                    <th>Review</th>
+                    <th>Perubahan</th>
+                  </tr>
+                </thead>
+                <tbody id="history"></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h3>Log sinkronisasi</h3>
+            <div id="logs"></div>
+          </div>
+        </div>
+      </section>
+      <footer>Perubahan dihitung sejak snapshot pertama setiap toko.</footer>
+    </main>
+    <dialog id="modal">
+      <form id="form">
+        <div class="modal-head">
+          <h2 id="form-title">Tambah toko</h2>
+          <button type="button" class="icon-btn" id="close" aria-label="Tutup">
+            <svg class="ico" aria-hidden="true">
+              <use href="/static/icons.svg#x" />
+            </svg>
+          </button>
+        </div>
+        <label
+          >Nama toko<input
+            id="name"
+            maxlength="150"
+            required
+            placeholder="Contoh: Kopi Senja" /></label
+        ><label
+          >Link Google Maps<input
+            id="url"
+            type="url"
+            maxlength="2048"
+            required
+            placeholder="https://maps.app.goo.gl/…" /></label
+        ><label>Interval sinkronisasi</label>
+        <div class="fields">
+          <input
+            id="interval"
+            type="number"
+            min="1"
+            max="43200"
+            step="1"
+            value="6"
+            required
+            aria-label="Nilai interval"
+          /><select id="unit" aria-label="Satuan interval">
+            <option value="1">Menit</option>
+            <option value="60" selected>Jam</option>
+          </select>
+        </div>
+        <p class="hint">
+          Minimal 5 menit; disarankan 6–24 jam. Sinkronisasi dijeda jika akses
+          diblokir.
+        </p>
+        <p class="hint">
+          Pastikan pengambilan dan penyimpanan data diizinkan oleh sumber. Tidak
+          ada bypass CAPTCHA atau login.
+        </p>
+        <div id="form-error" class="error" role="alert"></div>
+        <div class="modal-actions">
+          <button type="button" id="cancel" class="button">Batal</button
+          ><button class="primary" id="save">Simpan toko</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

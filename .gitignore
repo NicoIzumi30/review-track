@@ -1,0 +1,35 @@
+# Python and tooling
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage*
+htmlcov/
+build/
+dist/
+*.egg-info/
+node_modules/
+
+# Runtime data and SQLite sidecars
+/data/
+*.sqlite*
+*.db
+*.db-*
+*.log
+test-results/
+playwright-report/
+
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
